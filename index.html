@@ -36,6 +36,7 @@
       position: relative;
     }
 
+    /* 火星余烬粒子画布 */
     #ember-canvas {
       position: fixed;
       inset: 0;
@@ -45,6 +46,7 @@
       pointer-events: none;
     }
 
+    /* 桌面窗口容器 */
     .app-window {
       position: relative;
       z-index: 2;
@@ -71,6 +73,7 @@
       filter: blur(12px) brightness(1.8);
     }
 
+    /* 顶部窗口栏 */
     .window-bar {
       height: 44px;
       padding: 0 16px;
@@ -114,6 +117,7 @@
       letter-spacing: 0.08em;
     }
 
+    /* 视图切换 */
     .view {
       flex: 1;
       display: none;
@@ -125,6 +129,7 @@
       display: flex;
     }
 
+    /* 登录页 */
     .login-view {
       align-items: center;
       justify-content: center;
@@ -261,6 +266,7 @@
       color: #fff;
     }
 
+    /* 聊天室顶部栏 */
     .chat-header {
       padding: 12px 18px;
       display: flex;
@@ -337,6 +343,7 @@
       gap: 8px;
     }
 
+    /* 消息列表 */
     .messages {
       flex: 1;
       overflow-y: auto;
@@ -432,6 +439,7 @@
       border: 1px solid rgba(255, 255, 255, 0.12);
     }
 
+    /* 倒计时进度条 */
     .burn-track {
       position: absolute;
       left: 0;
@@ -449,6 +457,7 @@
       transition: transform 0.2s linear;
     }
 
+    /* 燃烧化灰销毁动画 */
     .msg-row.burning {
       animation: burnToAsh 0.78s cubic-bezier(0.55, 0.06, 0.68, 0.19) forwards;
       pointer-events: none;
@@ -481,6 +490,7 @@
       }
     }
 
+    /* 底部输入区 */
     .chat-input-area {
       padding: 12px 16px;
       border-top: 1px solid rgba(255, 42, 85, 0.16);
@@ -497,6 +507,7 @@
       font-size: 13px;
     }
 
+    /* Toast 提示 */
     .toast {
       position: fixed;
       top: 22px;
@@ -537,6 +548,7 @@
   <div id="toast" class="toast"></div>
 
   <div class="app-window" id="appWindow">
+    <!-- 顶部窗口栏 -->
     <div class="window-bar">
       <div class="window-dots">
         <span class="dot red"></span>
@@ -544,9 +556,10 @@
         <span class="dot green"></span>
       </div>
       <div class="window-title">XG · BURN AFTER READING</div>
-      <div class="window-badge">Supabase Realtime</div>
+      <div class="window-badge">E2E 模拟通道</div>
     </div>
 
+    <!-- 登录页 -->
     <section class="view login-view active" id="loginView">
       <div class="logo-badge">XG</div>
       <div class="login-title">
@@ -561,7 +574,7 @@
         <div class="field">
           <label for="roomInput">密室房间号</label>
           <div class="input-row">
-            <input type="text" id="roomInput" value="default" placeholder="例如：xg-8k2p9a" maxlength="32" />
+            <input type="text" id="roomInput" value="default" placeholder="例如：xg-8k2p9a" maxlength="24" />
             <button type="button" class="btn btn-ghost" id="randomRoomBtn">随机</button>
           </div>
         </div>
@@ -569,12 +582,13 @@
       </div>
     </section>
 
+    <!-- 聊天室 -->
     <section class="view" id="chatView">
       <div class="chat-header">
         <div class="room-info">
           <div class="room-tag">房间:<span id="currentRoomLabel">default</span></div>
           <div class="online-pill">
-            ● <span id="onlineCount">1</span> 在线
+            ● <span id="onlineCount">2</span> 在线
             <div class="online-tooltip" id="onlineList"></div>
           </div>
         </div>
@@ -593,20 +607,16 @@
           <option value="30">30 秒焚毁</option>
           <option value="60">60 秒焚毁</option>
         </select>
-        <input type="text" id="msgInput" placeholder="输入机密消息，发送后全员同步倒计时焚毁..." autocomplete="off" />
+        <input type="text" id="msgInput" placeholder="输入机密消息，发送后开始倒计时焚毁..." autocomplete="off" />
         <button type="submit" class="btn btn-primary">发送</button>
       </form>
     </section>
   </div>
 
-  <script type="module">
-    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-
-    const SUPABASE_URL = "https://goqwevtwexzvdkuxtkuq.supabase.co";
-    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_qKKk2D7G5yE81xZiaMJd-A_S0-Nd06h";
-
-    const sb = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-
+  <script>
+    // =========================================================
+    // 火星余烬粒子背景动画
+    // =========================================================
     const canvas = document.getElementById("ember-canvas");
     const ctx = canvas.getContext("2d");
     let width = 0, height = 0;
@@ -651,6 +661,9 @@
     }
     animateEmbers();
 
+    // =========================================================
+    // 工具函数 & Toast
+    // =========================================================
     const toastEl = document.getElementById("toast");
     let toastTimer = null;
     function showToast(text) {
@@ -660,22 +673,24 @@
       toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
     }
 
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
-    }
-
     function randomRoomId() {
-      return "xg-" + Math.random().toString(36).slice(2, 10);
+      return "xg-" + Math.random().toString(36).slice(2, 8);
     }
 
+    // 读取 URL ?room= 参数
     const params = new URLSearchParams(window.location.search);
+    const roomInput = document.getElementById("roomInput");
+    if (params.get("room")) {
+      roomInput.value = params.get("room").trim();
+    }
+
+    // =========================================================
+    // 核心状态 & 本地多标签页实时通道 (BroadcastChannel)
+    // =========================================================
     const appWindow = document.getElementById("appWindow");
     const loginView = document.getElementById("loginView");
     const chatView = document.getElementById("chatView");
     const nicknameInput = document.getElementById("nicknameInput");
-    const roomInput = document.getElementById("roomInput");
     const currentRoomLabel = document.getElementById("currentRoomLabel");
     const onlineCountEl = document.getElementById("onlineCount");
     const onlineListEl = document.getElementById("onlineList");
@@ -684,23 +699,31 @@
     const msgInput = document.getElementById("msgInput");
     const ttlSelect = document.getElementById("ttlSelect");
 
-    if (params.get("room")) {
-      roomInput.value = params.get("room").trim();
-    }
-
     let user = "";
-    let clientId = Math.random().toString(36).slice(2, 10);
     let room = "default";
-    let sbChannel = null;
-    const onlineMembers = new Map();
+    let channel = null;
+    const onlineMembers = new Set();
     const messageTimers = new Map();
+    const simulatedReplies = [
+      "收到。这条消息将在倒计时结束后彻底销毁。",
+      "频道信号稳定，无追踪痕迹。",
+      "明白，阅后即焚已开启。",
+      "加密确认，请继续指示。"
+    ];
 
     function updateOnlineUI() {
-      const names = Array.from(onlineMembers.values());
-      onlineCountEl.textContent = Math.max(1, names.length);
-      onlineListEl.innerHTML = (names.length ? names : [user])
+      onlineMembers.add(user);
+      onlineMembers.add("特工_07 (模拟)");
+      onlineCountEl.textContent = onlineMembers.size;
+      onlineListEl.innerHTML = Array.from(onlineMembers)
         .map(name => `<div>• ${escapeHtml(name)}</div>`)
         .join("");
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
     }
 
     function addSystemNotice(text) {
@@ -756,7 +779,7 @@
       messageTimers.set(id, tick);
     }
 
-    async function burnMessage(id, shouldBroadcast) {
+    function burnMessage(id, broadcast) {
       const row = document.getElementById(`msg-${id}`);
       if (!row || row.classList.contains("burning")) return;
 
@@ -767,31 +790,16 @@
       row.classList.add("burning");
       setTimeout(() => row.remove(), 800);
 
-      if (shouldBroadcast && sbChannel) {
-        await sbChannel.send({
-          type: "broadcast",
-          event: "burn",
-          payload: { id }
-        });
+      if (broadcast && channel) {
+        channel.postMessage({ type: "burn", id });
       }
     }
 
-    async function leaveRoom() {
-      if (sbChannel) {
-        try {
-          await sbChannel.untrack();
-          await sb.removeChannel(sbChannel);
-        } catch (err) {
-          console.warn("leave error:", err);
-        }
-        sbChannel = null;
-      }
-    }
-
-    async function joinRoom() {
+    function joinRoom() {
       user = nicknameInput.value.trim() || "匿名特工";
       room = roomInput.value.trim() || "default";
 
+      // 更新地址栏 ?room= 参数
       const nextUrl = new URL(window.location.href);
       nextUrl.searchParams.set("room", room);
       window.history.replaceState({}, "", nextUrl);
@@ -801,58 +809,41 @@
       chatView.classList.add("active");
       messagesEl.innerHTML = "";
       onlineMembers.clear();
-      onlineMembers.set(clientId, user);
       updateOnlineUI();
 
-      await leaveRoom();
-
-      addSystemNotice(`正在连接实时频道「${room}」...`);
-
-      sbChannel = sb.channel(`xg-burn-${room}`, {
-        config: {
-          broadcast: { self: false },
-          presence: { key: clientId }
-        }
-      });
-
-      sbChannel
-        .on("broadcast", { event: "msg" }, ({ payload }) => {
-          renderMessage({ ...payload, isSelf: false });
-        })
-        .on("broadcast", { event: "burn" }, ({ payload }) => {
-          burnMessage(payload.id, false);
-        })
-        .on("presence", { event: "sync" }, () => {
-          const state = sbChannel.presenceState();
-          onlineMembers.clear();
-          Object.entries(state).forEach(([key, metas]) => {
-            const latest = metas[metas.length - 1];
-            if (latest?.user) onlineMembers.set(key, latest.user);
-          });
-          updateOnlineUI();
-        })
-        .on("presence", { event: "join" }, ({ newPresences }) => {
-          newPresences.forEach(p => {
-            if (p.user && p.user !== user) addSystemNotice(`${p.user} 已进入频道`);
-          });
-        })
-        .on("presence", { event: "leave" }, ({ leftPresences }) => {
-          leftPresences.forEach(p => {
-            if (p.user && p.user !== user) addSystemNotice(`${p.user} 已销毁密钥并退出`);
-          });
-        })
-        .subscribe(async (status) => {
-          if (status === "SUBSCRIBED") {
-            await sbChannel.track({ user, joinedAt: Date.now() });
-            addSystemNotice(`已连接房间「${room}」，消息到期全员同步焚毁`);
-          } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
-            addSystemNotice(`连接${status === "TIMED_OUT" ? "超时" : "失败"}，请检查 Realtime 是否开启或网络状态`);
+      // 开启本地同浏览器跨标签页同步
+      if (channel) channel.close();
+      if ("BroadcastChannel" in window) {
+        channel = new BroadcastChannel(`xg-burn-${room}`);
+        channel.onmessage = (e) => {
+          const data = e.data;
+          if (!data) return;
+          if (data.type === "msg") {
+            renderMessage({ ...data, isSelf: data.sender === user });
+          } else if (data.type === "burn") {
+            burnMessage(data.id, false);
+          } else if (data.type === "join") {
+            onlineMembers.add(data.sender);
+            updateOnlineUI();
+            addSystemNotice(`${data.sender} 已进入频道`);
+            channel.postMessage({ type: "here", sender: user });
+          } else if (data.type === "here") {
+            onlineMembers.add(data.sender);
+            updateOnlineUI();
+          } else if (data.type === "leave") {
+            onlineMembers.delete(data.sender);
+            updateOnlineUI();
+            addSystemNotice(`${data.sender} 已销毁密钥并退出`);
           }
-        });
+        };
+        channel.postMessage({ type: "join", sender: user });
+      }
 
+      addSystemNotice(`已进入房间「${room}」，消息到期将自动燃烧销毁`);
       msgInput.focus();
     }
 
+    // 绑定按钮事件
     document.getElementById("randomRoomBtn").addEventListener("click", () => {
       roomInput.value = randomRoomId();
     });
@@ -861,13 +852,14 @@
     nicknameInput.addEventListener("keydown", (e) => { if (e.key === "Enter") joinRoom(); });
     roomInput.addEventListener("keydown", (e) => { if (e.key === "Enter") joinRoom(); });
 
-    chatForm.addEventListener("submit", async (e) => {
+    chatForm.addEventListener("submit", (e) => {
       e.preventDefault();
       const text = msgInput.value.trim();
       if (!text) return;
 
       const ttl = Number(ttlSelect.value) || 10;
       const msg = {
+        type: "msg",
         id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
         sender: user,
         text,
@@ -876,14 +868,24 @@
       };
 
       renderMessage({ ...msg, isSelf: true });
+      if (channel) channel.postMessage(msg);
       msgInput.value = "";
 
-      if (sbChannel) {
-        await sbChannel.send({
-          type: "broadcast",
-          event: "msg",
-          payload: msg
-        });
+      // 模拟特工_07 自动回复
+      if (text.length > 0) {
+        setTimeout(() => {
+          if (!chatView.classList.contains("active")) return;
+          const replyTtl = 12;
+          const replyText = simulatedReplies[Math.floor(Math.random() * simulatedReplies.length)];
+          renderMessage({
+            id: "bot-" + Date.now().toString(36),
+            sender: "特工_07 (模拟)",
+            text: replyText,
+            ttl: replyTtl,
+            expiresAt: Date.now() + replyTtl * 1000,
+            isSelf: false
+          });
+        }, 1200 + Math.random() * 900);
       }
     });
 
@@ -897,8 +899,12 @@
       }
     });
 
-    document.getElementById("exitDestroyBtn").addEventListener("click", async () => {
-      await leaveRoom();
+    document.getElementById("exitDestroyBtn").addEventListener("click", () => {
+      if (channel) {
+        channel.postMessage({ type: "leave", sender: user });
+        channel.close();
+        channel = null;
+      }
       for (const tick of messageTimers.values()) clearInterval(tick);
       messageTimers.clear();
 
@@ -910,10 +916,6 @@
         appWindow.classList.remove("destroying");
         showToast("会话密钥已销毁");
       }, 360);
-    });
-
-    window.addEventListener("beforeunload", () => {
-      if (sbChannel) sb.removeChannel(sbChannel);
     });
   </script>
 </body>
