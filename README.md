@@ -2,6 +2,10 @@
 
 基于单文件 HTML/JS、Supabase Realtime 与 Web Crypto API 构建的阅后即焚私密聊天室，支持房间口令端到端加密、密钥指纹核对、全员同步焚毁与移动端自适应排版，可直接部署在 GitHub Pages。
 
+<p align="center">
+  <img src="assets/logo-badge.png" alt="XG 阅后即焚标志徽章" width="180" />
+</p>
+
 - **在线地址**：https://xz522132-netizen.github.io/XG-/
 - **仓库地址**：https://github.com/xz522132-netizen/XG-
 
@@ -18,6 +22,6 @@
 XG-/
 ├── .github/workflows/   # GitHub Actions / Pages 工作流
 ├── assets/
-│   └── logo-xg.png      # 徽章 Logo 与 Favicon 资源
+│   └── logo-badge.png   # 徽章 Logo 与 Favicon 资源
 ├── index.html           # 单文件聊天室应用（UI + E2EE + Realtime）
 └── README.md
